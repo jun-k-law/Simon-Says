@@ -164,6 +164,7 @@ def run_instruction(action_code):
 def run_feedback(action_code):
     pass
 
+
 # Returns an action code selected at random
 def select_random_action():
     available_actions = list(actions.keys())
@@ -181,30 +182,17 @@ all_leds_off()
 sleep(0.5)
 
 while True:
-    # Step 1: Forward Chasing Sequence
-    update_display("Test: LED Chase >>")
-    for i in range(8):
-        set_single_led(i)
-        sleep(0.2)
-    all_leds_off()
-    sleep(0.3)
-
-    # Step 2: Reverse Chasing Sequence
-    update_display("Test: LED Chase <<")
-    for i in range(7, -1, -1):
-        set_single_led(i)
-        sleep(0.2)
-    all_leds_off()
-    sleep(0.3)
-
-# Step 3: Checking
-    update_display("Test: Flash ALL ON")
-    write_leds(0xFF)
-    sleep(0.4)
+    #list
+    #randomize move --> select_random_action
+    #add to list
+    #display action sequence
+    #wait for input
+    #process input
+    #check for correctness, if corret:
+    #feedback
+    #play sound
+    #if incorrect: everything on, other sound, reset level
+    pass
     
-    update_display("Test: Flash ALL OFF")
-    write_leds(0x00)
-    sleep(0.4)
-
 
 #test
