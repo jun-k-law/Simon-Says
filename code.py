@@ -193,7 +193,46 @@ def await_input():
             action_code = CONFIG[button_index][0]
             
             return action_code
+        
 
+def record_and_compare_input(action_sequence):
+    i = 0
+    while i < len(action_sequence):
+        action_code = await_input()
+        if action_code == action_sequence[i]:
+            show_correct_input(action_code) #TODO
+        else:
+            show_incorrect_sequence(action_code) #TODO
+            return False
+        
+        i = i+1
+    
+    return True
+
+
+#TODO: does whatever we want to signal a correct press
+def show_correct_input(action_code):
+    #turn correct light on
+    run_feedback(action_code)
+    #turn correct light off
+    #add sound if needed
+
+#TODO: does whatever we want to signal a correct full sequence
+def show_correct_sequence():
+    pass
+
+#TODO: does whatever we want to signal an incorrect input (when this happens, the user starts over)
+def show_incorrect_sequence(action_code):
+    #turn incorrect light on
+    run_feedback(action_code)
+    #turn incorrect light off
+    #add sound if needed
+
+#TODO: game over
+def game_over():
+    pass
+
+    
 def display_action_sequence(action_sequence):
     for action_code in action_sequence:
         run_instruction(action_code)
@@ -225,10 +264,13 @@ while True:
     #turn all of the lights on to indicate the sequence is complete
     all_leds_on() #TODO
     #wait for input
-    action_code = await_input()
-    #check for correctness, if corret:
-    #feedback
-    #play sound
-    #if incorrect: everything on, other sound, reset level
-    pass
+    correct = record_and_compare_input(action_sequence)
+    if correct:
+        show_correct_sequence() #TODO
+        continue
+    else:
+        show_incorrect_sequence() #TODO
+        game_over() #TODO
+        break
+
     
