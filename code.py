@@ -69,10 +69,10 @@ latch_pin.direction = digitalio.Direction.OUTPUT
 # text = (None, None, None, None, None, None, "RED", "GREEN", "YELLOW", "BLUE")
 
 # board pins TBH, change later
-correct_led = digitalio.DigitalInOut(board.D9)
+correct_led = digitalio.DigitalInOut(board.D6) #TODO: Edit pin to correct pin
 correct_led.direction = digitalio.Direction.OUTPUT
 
-incorrect_led = digitalio.DigitalInOut(board.D8)
+incorrect_led = digitalio.DigitalInOut(board.D7) #TODO: Edit pin to correct pin
 incorrect_led.direction = digitalio.Direction.OUTPUT
 
 # ____Information_and_Codes_____
@@ -96,10 +96,8 @@ CONFIG = [
     (Action.POS_2 , board.D1 , board.D3 , None    ),
     (Action.POS_3 , board.A0 , board.D4 , None    ),
     (Action.POS_4 , board.A1 , board.D5 , None    ),
-    (Action.POS_5 , board.A2 , board.D6 , None    ),
-    (Action.POS_6 , board.A3 , board.D7 , None    ),
-    (Action.RED   , board.A4 , board.D8 , "RED"   ),
-    (Action.GREEN , board.A5 , board.D9 , "GREEN" ),
+    (Action.RED   , board.A2 , board.D8 , "RED"   ),
+    (Action.GREEN , board.A3 , board.D9 , "GREEN" ),
     (Action.YELLOW, board.D12, board.D10, "YELLOW"),
     (Action.BLUE  , board.D13, board.D11, "BLUE"  )
 ]
@@ -115,12 +113,6 @@ for pin in led_pins:
     led = digitalio.DigitalInOut(pin)
     led.direction = digitalio.Direction.OUTPUT
     LEDs.append(led)
-
-# actions = {
-#     code: {"led": led, "text": text}
-#     for code, btn_pin, led_pin, text in CONFIG
-#     for led in LEDs if led.pin == led_pin
-# }
 
 actions = {
     CONFIG[i][0]: {"led": LEDs[i], "text": CONFIG[i][3]}
@@ -145,10 +137,6 @@ def set_single_led(index): #Turns on exactly one LED (0-7), all others off.
 
 def all_leds_off(): #Turns all LEDs off.
     write_leds(0x00)
-
-#TODO: turns all the leds on for one second
-def all_leds_on():
-    pass
 
 def update_display(status_text): #Clears the OS terminal and redraws the UI using ANSI escape codes.
     print("\x1b[2J\x1b[H", end="") # Clears screen and homes cursor
@@ -224,20 +212,21 @@ def record_and_compare_input(action_sequence):
 
 #TODO: does whatever we want to signal a correct press
 def show_correct_input(action_code):
-    #turn correct light on
+    correct_led.value = True
     run_feedback(action_code)
-    #turn correct light off
+    correct_led.value = False
     #add sound if needed
 
 #TODO: does whatever we want to signal a correct full sequence
 def show_correct_sequence():
-    pass
+    all_leds_on()
+    #change if needed
 
 #TODO: does whatever we want to signal an incorrect input (when this happens, the user starts over)
 def show_incorrect_sequence(action_code):
-    #turn incorrect light on
+    incorrect_led.value = True
     run_feedback(action_code)
-    #turn incorrect light off
+    incorrect_led.value = False
     #add sound if needed
 
 #TODO: game over
