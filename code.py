@@ -191,3 +191,6 @@ while True:
     update_display("Test: Flash ALL OFF")
     write_leds(0x00)
     sleep(0.4)
+
+
+#test
