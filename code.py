@@ -116,10 +116,15 @@ for pin in led_pins:
     led.direction = digitalio.Direction.OUTPUT
     LEDs.append(led)
 
+# actions = {
+#     code: {"led": led, "text": text}
+#     for code, btn_pin, led_pin, text in CONFIG
+#     for led in LEDs if led.pin == led_pin
+# }
+
 actions = {
-    code: {"led": led, "text": text}
-    for code, btn_pin, led_pin, text in CONFIG
-    for led in LEDs if led.pin == led_pin
+    CONFIG[i][0]: {"led": LEDs[i], "text": CONFIG[i][3]}
+    for i in range(len(CONFIG))
 }
 
 
@@ -264,6 +269,7 @@ def all_leds_on(LED_list): # pass in list of leds
     sleep(1)
     for led in LED_list:
         led.value = False
+
 '''
 # Turn on red LED indicator for a mistake
 def mistake_feedback():
