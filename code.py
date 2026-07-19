@@ -134,6 +134,10 @@ def set_single_led(index): #Turns on exactly one LED (0-7), all others off.
 def all_leds_off(): #Turns all LEDs off.
     write_leds(0x00)
 
+#TODO: turns all the leds on for one second
+def all_leds_on():
+    pass
+
 def update_display(status_text): #Clears the OS terminal and redraws the UI using ANSI escape codes.
     print("\x1b[2J\x1b[H", end="") # Clears screen and homes cursor
     print("Simon Says: SIPP 2026")
@@ -186,6 +190,10 @@ def await_input():
             
             return action_code
 
+def display_action_sequence(action_sequence):
+    for action_code in action_sequence:
+        run_instruction(action_code)
+
 
 # Returns an action code selected at random
 def select_random_action():
@@ -203,13 +211,17 @@ print("=== Phase 1 Hardware Diagnostic Running ===")
 all_leds_off()
 sleep(0.5)
 
+action_sequence = []
 while True:
     #list
-    #randomize move --> select_random_action
-    #add to list
+    #randomize move --> select_random_action, #add to list
+    action_sequence.append(select_random_action())
     #display action sequence
+    display_action_sequence(action_sequence)
+    #turn all of the lights on to indicate the sequence is complete
+    all_leds_on() #TODO
     #wait for input
-    #process input
+    action_code = await_input()
     #check for correctness, if corret:
     #feedback
     #play sound
