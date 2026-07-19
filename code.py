@@ -149,7 +149,6 @@ def run_action(action_code):
         else:
             print("Error: action code does not exist")
 
-
 # Returns an action code selected at random
 def select_random_action():
     available_actions = list(actions.keys())
