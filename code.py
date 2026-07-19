@@ -4,6 +4,7 @@ import board
 import digitalio
 import displayio
 import random
+import keypad
 
 # Import the SSD1306 driver class explicitly
 from adafruit_displayio_ssd1306 import SSD1306
@@ -97,6 +98,8 @@ CONFIG = [
 ]
 
 button_pins = tuple(item[1] for item in CONFIG)
+button_pad = keypad.Keys(button_pins, value_when_pressed=False, pull=True)
+
 led_pins = tuple(item[2] for item in CONFIG)
 
 LEDs = []
@@ -163,6 +166,25 @@ def run_instruction(action_code):
 
 def run_feedback(action_code):
     pass
+
+
+def await_input():
+    # Clear old presses
+    button_pad.events.clear()
+    
+    while True:
+        # Check for an event
+        event = button_pad.events.get()
+        
+        if event and event.pressed:
+            # event.key_number gives the index (0 through 9) corresponding to the CONFIG table
+            button_index = event.key_number
+            
+            # Use that index to look up the Action Code from the CONFIG table
+            # CONFIG[button_index][0] is the Action code in that row
+            action_code = CONFIG[button_index][0]
+            
+            return action_code
 
 
 # Returns an action code selected at random
