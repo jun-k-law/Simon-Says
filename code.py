@@ -160,10 +160,14 @@ def run_instruction(action_code):
     else:
         print("Error: action code does not exist")
 
-
+# Turn on LED as user clicks corresponding button to see input
 def run_feedback(action_code):
-    pass
-
+    action = actions.get(action_code)
+    if action:
+            pass
+            # turn on LED for one second, waiting for function
+    else:
+        print("Error: action code does not exist")
 
 # Returns an action code selected at random
 def select_random_action():
