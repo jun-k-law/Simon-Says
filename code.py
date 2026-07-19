@@ -83,8 +83,6 @@ class Action:
     POS_2 = 2
     POS_3 = 3
     POS_4 = 4
-    POS_5 = 5
-    POS_6 = 6
     RED = 7
     GREEN = 8
     YELLOW = 9
