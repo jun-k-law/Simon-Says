@@ -62,38 +62,10 @@ latch_pin.direction = digitalio.Direction.OUTPUT
 # ___<LED Setup>___
 
 #TODO: change leds to correct board pins
-led_1 = digitalio.DigitalInOut(board.D2)
-led_1.direction = digitalio.Direction.OUTPUT
 
-led_2 = digitalio.DigitalInOut(board.D3)
-led_2.direction = digitalio.Direction.OUTPUT
-
-led_3 = digitalio.DigitalInOut(board.D4)
-led_3.direction = digitalio.Direction.OUTPUT
-
-led_4 = digitalio.DigitalInOut(board.D5)
-led_4.direction = digitalio.Direction.OUTPUT
-
-led_5 = digitalio.DigitalInOut(board.D6)
-led_5.direction = digitalio.Direction.OUTPUT
-
-led_6 = digitalio.DigitalInOut(board.D7)
-led_6.direction = digitalio.Direction.OUTPUT
-
-led_red = digitalio.DigitalInOut(board.D8)
-led_red.direction = digitalio.Direction.OUTPUT
-
-led_green = digitalio.DigitalInOut(board.D9)
-led_red.direction = digitalio.Direction.OUTPUT
-
-led_yellow = digitalio.DigitalInOut(board.D10)
-led_red.direction = digitalio.Direction.OUTPUT
-
-led_blue = digitalio.DigitalInOut(board.D11)
-led_red.direction = digitalio.Direction.OUTPUT
-
-
-buttons = (board.D0, board.D1, board.A0, board.A1, board.A2, board.A3, board.A4, board.A5, board.D12, board.D13)
+# button_pins = (board.D0, board.D1, board.A0, board.A1, board.A2, board.A3, board.A4, board.A5, board.D12, board.D13)
+# led_pins  =   (board.D2, board.D3, board.D4, board.D5, board.D6, board.D7, board.D8, board.D9, board.D10, board.D11)
+# text = (None, None, None, None, None, None, "RED", "GREEN", "YELLOW", "BLUE")
 
 # ____Information_and_Codes_____
 # <<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
@@ -110,18 +82,34 @@ class Action:
     YELLOW = 9
     BLUE = 10
 
-#TODO: add the rest of the leds later (replace led_temps)
+#    ACTION CODE  |  INPUT   |  OUTPUT  | TEXT      
+CONFIG = [
+    (Action.POS_1 , board.D0 , board.D2 , None    ),
+    (Action.POS_2 , board.D1 , board.D3 , None    ),
+    (Action.POS_3 , board.A0 , board.D4 , None    ),
+    (Action.POS_4 , board.A1 , board.D5 , None    ),
+    (Action.POS_5 , board.A2 , board.D6 , None    ),
+    (Action.POS_6 , board.A3 , board.D7 , None    ),
+    (Action.RED   , board.A4 , board.D8 , "RED"   ),
+    (Action.GREEN , board.A5 , board.D9 , "GREEN" ),
+    (Action.YELLOW, board.D12, board.D10, "YELLOW"),
+    (Action.BLUE  , board.D13, board.D11, "BLUE"  )
+]
+
+button_pins = tuple(item[1] for item in CONFIG)
+led_pins = tuple(item[2] for item in CONFIG)
+
+LEDs = []
+
+for pin in led_pins:
+    led = digitalio.DigitalInOut(pin)
+    led.direction = digitalio.Direction.OUTPUT
+    LEDs.append(led)
+
 actions = {
-    Action.POS_1: {"type": "LED", "pin": led_1},
-    Action.POS_2: {"type": "LED", "pin": led_2},
-    Action.POS_3: {"type": "LED", "pin": led_temp},
-    Action.POS_4: {"type": "LED", "pin": led_temp},
-    Action.POS_5: {"type": "LED", "pin": led_temp},
-    Action.POS_6: {"type": "LED", "pin": led_temp},
-    Action.RED: {"type": "screen", "text": "RED"},
-    Action.GREEN: {"type": "screen", "text": "GREEN"},
-    Action.YELLOW: {"type": "screen", "text": "YELLOW"},
-    Action.BLUE: {"type": "screen", "text": "BLUE"},
+    code: {"led": led, "text": text}
+    for code, btn_pin, led_pin, text in CONFIG
+    for led in LEDs if led.pin == led_pin
 }
 
 
@@ -163,15 +151,14 @@ def run_action(action_code):
     action = actions.get(action_code)
 
     if action:
-        type = action["type"]
-        if type == "LED":
-            pin = action["pin"]
-            pin.value = True
-        elif type == "screen":
+        if action["text"]:
             #print("temp-- show message on screen: " + action["text"])
             update_display(action["text"])
         else:
-            print("Error: action code does not exist")
+            #TODO: turn on action["led"] for 1 second
+            pass
+    else:
+        print("Error: action code does not exist")
 
 
 # Returns an action code selected at random
