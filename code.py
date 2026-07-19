@@ -4,6 +4,7 @@ import board
 import digitalio
 import displayio
 import random
+import keypad
 
 # Import the SSD1306 driver class explicitly
 from adafruit_displayio_ssd1306 import SSD1306
@@ -97,6 +98,8 @@ CONFIG = [
 ]
 
 button_pins = tuple(item[1] for item in CONFIG)
+button_pad = keypad.Keys(button_pins, value_when_pressed=False, pull=True)
+
 led_pins = tuple(item[2] for item in CONFIG)
 
 LEDs = []
@@ -130,6 +133,10 @@ def set_single_led(index): #Turns on exactly one LED (0-7), all others off.
 
 def all_leds_off(): #Turns all LEDs off.
     write_leds(0x00)
+
+#TODO: turns all the leds on for one second
+def all_leds_on():
+    pass
 
 def update_display(status_text): #Clears the OS terminal and redraws the UI using ANSI escape codes.
     print("\x1b[2J\x1b[H", end="") # Clears screen and homes cursor
@@ -169,6 +176,29 @@ def run_feedback(action_code):
     else:
         print("Error: action code does not exist")
 
+def await_input():
+    # Clear old presses
+    button_pad.events.clear()
+    
+    while True:
+        # Check for an event
+        event = button_pad.events.get()
+        
+        if event and event.pressed:
+            # event.key_number gives the index (0 through 9) corresponding to the CONFIG table
+            button_index = event.key_number
+            
+            # Use that index to look up the Action Code from the CONFIG table
+            # CONFIG[button_index][0] is the Action code in that row
+            action_code = CONFIG[button_index][0]
+            
+            return action_code
+
+def display_action_sequence(action_sequence):
+    for action_code in action_sequence:
+        run_instruction(action_code)
+
+
 # Returns an action code selected at random
 def select_random_action():
     available_actions = list(actions.keys())
@@ -185,18 +215,20 @@ print("=== Phase 1 Hardware Diagnostic Running ===")
 all_leds_off()
 sleep(0.5)
 
+action_sequence = []
 while True:
     #list
-    #randomize move --> select_random_action
-    #add to list
+    #randomize move --> select_random_action, #add to list
+    action_sequence.append(select_random_action())
     #display action sequence
+    display_action_sequence(action_sequence)
+    #turn all of the lights on to indicate the sequence is complete
+    all_leds_on() #TODO
     #wait for input
-    #process input
+    action_code = await_input()
     #check for correctness, if corret:
     #feedback
     #play sound
     #if incorrect: everything on, other sound, reset level
     pass
     
-
-#test
