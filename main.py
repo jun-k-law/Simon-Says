@@ -1,5 +1,6 @@
 import board
 import digitalio
+import random
 
 class Action:
     POS_1 = 1
@@ -13,6 +14,7 @@ class Action:
     YELLOW = 9
     BLUE = 10
 
+#change leds to correct board pins
 led_1 = digitalio.DigitalInOut(board.D2)
 led_1.direction = digitalio.Direction.OUTPUT
 
@@ -22,6 +24,7 @@ led_2.direction = digitalio.Direction.OUTPUT
 led_temp = digitalio.DigitalInOut(board.D4)
 led_temp.direction = digitalio.Direction.OUTPUT
 
+#add the rest of the leds later (replace led_temps)
 actions = {
     Action.POS_1: {"type": "LED", "pin": led_1},
     Action.POS_2: {"type": "LED", "pin": led_2},
@@ -35,6 +38,7 @@ actions = {
     Action.BLUE: {"type": "screen", "text": "BLUE"},
 }
 
+# Recieves an action code and runs its corresponding action
 def run_action(action_code):
     action = actions.get(action_code)
 
@@ -48,3 +52,9 @@ def run_action(action_code):
             #update_display(action["text"])
         else:
             print("Error: action code does not exist")
+
+
+# Returns an action code selected at random
+def select_random_action():
+    available_actions = list(actions.keys())
+    return random.choice(available_actions)
