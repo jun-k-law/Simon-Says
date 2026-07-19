@@ -194,5 +194,3 @@ while True:
     #if incorrect: everything on, other sound, reset level
     pass
     
-
-#test
