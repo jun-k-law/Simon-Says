@@ -147,7 +147,7 @@ def update_display(status_text): #Clears the OS terminal and redraws the UI usin
 # ___<Game Functions>___
 
 # Recieves an action code and runs its corresponding action
-def run_action(action_code):
+def run_instruction(action_code):
     action = actions.get(action_code)
 
     if action:
@@ -159,6 +159,10 @@ def run_action(action_code):
             pass
     else:
         print("Error: action code does not exist")
+
+
+def run_feedback(action_code):
+    pass
 
 
 # Returns an action code selected at random
