@@ -68,8 +68,32 @@ led_1.direction = digitalio.Direction.OUTPUT
 led_2 = digitalio.DigitalInOut(board.D3)
 led_2.direction = digitalio.Direction.OUTPUT
 
-led_temp = digitalio.DigitalInOut(board.D4)
-led_temp.direction = digitalio.Direction.OUTPUT
+led_3 = digitalio.DigitalInOut(board.D4)
+led_3.direction = digitalio.Direction.OUTPUT
+
+led_4 = digitalio.DigitalInOut(board.D5)
+led_4.direction = digitalio.Direction.OUTPUT
+
+led_5 = digitalio.DigitalInOut(board.D6)
+led_5.direction = digitalio.Direction.OUTPUT
+
+led_6 = digitalio.DigitalInOut(board.D7)
+led_6.direction = digitalio.Direction.OUTPUT
+
+led_red = digitalio.DigitalInOut(board.D8)
+led_red.direction = digitalio.Direction.OUTPUT
+
+led_green = digitalio.DigitalInOut(board.D9)
+led_red.direction = digitalio.Direction.OUTPUT
+
+led_yellow = digitalio.DigitalInOut(board.D10)
+led_red.direction = digitalio.Direction.OUTPUT
+
+led_blue = digitalio.DigitalInOut(board.D11)
+led_red.direction = digitalio.Direction.OUTPUT
+
+
+buttons = (board.D0, board.D1, board.A0, board.A1, board.A2, board.A3, board.A4, board.A5, board.D12, board.D13)
 
 # ____Information_and_Codes_____
 # <<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
