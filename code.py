@@ -162,8 +162,8 @@ def run_instruction(action_code):
             #print("temp-- show message on screen: " + action["text"])
             update_display(action["text"])
         else:
-            #TODO: turn on action["led"] for 1 second
-            pass
+            # turn on action["led"] for 1 second
+            led_on(action["led"])
     else:
         print("Error: action code does not exist")
 
@@ -171,8 +171,8 @@ def run_instruction(action_code):
 def run_feedback(action_code):
     action = actions.get(action_code)
     if action:
-            pass
-            # turn on LED for one second, waiting for function
+        # turn on action["led"] for 1 second
+        led_on(action["led"])
     else:
         print("Error: action code does not exist")
 
@@ -204,6 +204,31 @@ def select_random_action():
     available_actions = list(actions.keys())
     return random.choice(available_actions)
 
+# Turn on corresponding LED for one second then turn off
+def led_on(led): # pass in led object
+    # grab led it corresponds to
+    led.value = True
+    sleep(1)
+    led.value = False
+    sleep(1)
+    
+# Turn on all LEDS for one second then turn off
+def all_leds_on(LED_list): # pass in list of leds
+    for led in LED_list:
+        led.value = True
+    sleep(1)
+    for led in LED_list:
+        led.value = False
+    sleep(1)
+
+# Turn on red LED indicator for a mistake
+def mistake_feedback():
+    red_led = actions[Action.RED]["led"]
+    red_led.value = True
+    sleep(1)
+    red_led.value = False
+    sleep(1)
+    pass
 
 # ____Main_Code_____
 # <<<<<<<<<>>>>>>>>>>
