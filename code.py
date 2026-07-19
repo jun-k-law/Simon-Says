@@ -68,6 +68,13 @@ latch_pin.direction = digitalio.Direction.OUTPUT
 # led_pins  =   (board.D2, board.D3, board.D4, board.D5, board.D6, board.D7, board.D8, board.D9, board.D10, board.D11)
 # text = (None, None, None, None, None, None, "RED", "GREEN", "YELLOW", "BLUE")
 
+# board pins TBH, change later
+correct_led = digitalio.DigitalInOut(board.D9)
+correct_led.direction = digitalio.Direction.OUTPUT
+
+incorrect_led = digitalio.DigitalInOut(board.D8)
+incorrect_led.direction = digitalio.Direction.OUTPUT
+
 # ____Information_and_Codes_____
 # <<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
 
