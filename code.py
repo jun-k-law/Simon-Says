@@ -249,7 +249,6 @@ def led_on(led): # pass in led object
     led.value = True
     sleep(1)
     led.value = False
-    sleep(1)
     
 # Turn on all LEDS for one second then turn off
 def all_leds_on(LED_list): # pass in list of leds
@@ -258,17 +257,15 @@ def all_leds_on(LED_list): # pass in list of leds
     sleep(1)
     for led in LED_list:
         led.value = False
-    sleep(1)
-
+'''
 # Turn on red LED indicator for a mistake
 def mistake_feedback():
     red_led = actions[Action.RED]["led"]
     red_led.value = True
     sleep(1)
     red_led.value = False
-    sleep(1)
-    pass
-
+'''
+    
 # ____Main_Code_____
 # <<<<<<<<<>>>>>>>>>>
 
