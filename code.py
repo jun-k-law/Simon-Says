@@ -192,7 +192,7 @@ def game_over():
 def display_action_sequence(action_sequence):
     for action_code in action_sequence:
         run_instruction(action_code)
-
+        sleep(0.5)
 
 # Returns an action code selected at random
 def select_random_action():
