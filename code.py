@@ -77,6 +77,8 @@ def get_config(action_code):
 def all_leds_off():
     for led in LEDs:
         led.value = False
+    correct_led.value = False
+    incorrect_led.value = False
 
 def run_instruction(action_code):
     cfg = get_config(action_code)
@@ -84,15 +86,19 @@ def run_instruction(action_code):
         text = cfg[3]
         pin = cfg[2]
         
+        # 1. Print action text if it exists (YELLOW, BLUE, TILT!)
         if text:
             print(text)
             
-        if pin is not None:
-            # Find matching LED object index
-            idx = led_pins.index(pin)
-            led_on(LEDs[idx])
+        # 2. Skip lighting up physical LEDs if action is Yellow or Blue
+        if action_code in (Action.YELLOW, Action.BLUE):
+            sleep(0.8)  # Pause timing without lighting the LED
         elif action_code == Action.TILT:
             sleep(0.8)
+        elif pin is not None:
+            # Standard position LEDs light up normally
+            idx = led_pins.index(pin)
+            led_on(LEDs[idx])
 
 def run_feedback(action_code):
     cfg = get_config(action_code)
@@ -102,6 +108,7 @@ def run_feedback(action_code):
             sleep(0.4)
             correct_led.value = False
         elif cfg[2] is not None:
+            # During user input feedback, show the physical LED for all buttons
             idx = led_pins.index(cfg[2])
             led_on(LEDs[idx])
 
