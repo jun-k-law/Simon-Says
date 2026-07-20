@@ -35,8 +35,8 @@ CONFIG = [
     (Action.POS_2 , board.D6 , board.D12 , None    ),
     (Action.POS_3 , board.D5 , board.D11 , None    ),
     (Action.POS_4 , board.D4 , board.D10 , None    ),
-    (Action.YELLOW , board.D3 , board.D9 , "YELLOW"   ),
-    (Action.BLUE , board.D2 , board.D8 , "BLUE" )
+    (Action.YELLOW , board.D3 , board.D9 , "YELLOW"),
+    (Action.BLUE , board.D2 , board.D8 , "BLUE"    )
 ]
 
 button_pins = tuple(item[1] for item in CONFIG)
@@ -90,7 +90,7 @@ def run_instruction(action_code):
 
     if action:
         if action["text"]:
-            print("temp-- show message on screen: " + action["text"])
+            print(action["text"])
         else:
             # turn on action["led"] for 1 second
             led_on(action["led"])
