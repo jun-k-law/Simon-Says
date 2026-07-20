@@ -3,7 +3,6 @@ import board
 import digitalio
 import random
 import keypad
-import displayio
 from time import sleep
 
 # ___<LED Setup>___
