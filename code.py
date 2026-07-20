@@ -187,12 +187,19 @@ def led_on(led): # pass in led object
     sleep(1)
     led.value = False
     
-# Turn on all LEDS for one second then turn off
-def all_leds_on(LED_list): # pass in list of leds
-    for led in LED_list:
+# # Turn on all LEDS for one second then turn off
+# def all_leds_on(LED_list): # pass in list of leds
+#     for led in LED_list:
+#         led.value = True
+#     sleep(1)
+#     for led in LED_list:
+#         led.value = False
+
+def all_leds_on():
+    for led in LEDs:
         led.value = True
     sleep(1)
-    for led in LED_list:
+    for led in LEDs:
         led.value = False
 
 '''
