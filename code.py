@@ -2,7 +2,7 @@ import gc
 import board
 import digitalio
 import random
-import keypad
+#import keypad
 from time import sleep
 
 # ___<LED Setup>___
@@ -38,8 +38,16 @@ CONFIG = [
     (Action.BLUE , board.D2 , board.D8 , "BLUE"    )
 ]
 
+# button_pins = tuple(item[1] for item in CONFIG)
+# button_pad = keypad.Keys(button_pins, value_when_pressed=False, pull=True)
+
 button_pins = tuple(item[1] for item in CONFIG)
-button_pad = keypad.Keys(button_pins, value_when_pressed=False, pull=True)
+buttons = []
+for pin in button_pins:
+    btn = digitalio.DigitalInOut(pin)
+    btn.direction = digitalio.Direction.INPUT
+    btn.pull = digitalio.Pull.UP
+    buttons.append(btn)
 
 led_pins = tuple(item[2] for item in CONFIG)
 
@@ -105,24 +113,35 @@ def run_feedback(action_code):
     else:
         print("Error: action code does not exist")
 
-def await_input():
-    # Clear old presses
-    button_pad.events.clear()
+# def await_input():
+#     # Clear old presses
+#     button_pad.events.clear()
     
+#     while True:
+#         # Check for an event
+#         event = button_pad.events.get()
+        
+#         if event and event.pressed:
+#             # event.key_number gives the index (0 through 9) corresponding to the CONFIG table
+#             button_index = event.key_number
+            
+#             # Use that index to look up the Action Code from the CONFIG table
+#             # CONFIG[button_index][0] is the Action code in that row
+#             action_code = CONFIG[button_index][0]
+            
+#             return action_code
+        
+def await_input():
     while True:
-        # Check for an event
-        event = button_pad.events.get()
-        
-        if event and event.pressed:
-            # event.key_number gives the index (0 through 9) corresponding to the CONFIG table
-            button_index = event.key_number
-            
-            # Use that index to look up the Action Code from the CONFIG table
-            # CONFIG[button_index][0] is the Action code in that row
-            action_code = CONFIG[button_index][0]
-            
-            return action_code
-        
+        for i, btn in enumerate(buttons):
+            # If button is pressed (logic low because of pull-up)
+            if not btn.value:
+                # Simple "debounce": wait for button release
+                while not btn.value:
+                    pass
+                
+                # Return the action code for this button index
+                return CONFIG[i][0]
 
 def record_and_compare_input(action_sequence):
     i = 0
@@ -236,7 +255,7 @@ while True:
         show_correct_sequence() #TODO
         continue
     else:
-        show_incorrect_sequence() #TODO
+        #show_incorrect_sequence() #TODO
         game_over() #TODO
         break
 
