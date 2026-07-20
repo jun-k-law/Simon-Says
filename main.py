@@ -1,57 +1,179 @@
+import gc
 import board
 import digitalio
 import random
+import keypad
+import displayio
+from time import sleep
+
+# ___<LED Setup>___
+
+# button_pins = (board.D7, board.D6, board.D5, board.D4, board.D4, board.D2)
+# led_pins  =   (board.D13, board.D12, board.D11, board.D10, board.D9, board.D8, board.A1, board.A2)
+# text = (None, None, None, None, None, None,"YELLOW", "BLUE" , "GREEN", "RED )
+
+correct_led = digitalio.DigitalInOut(board.A1)
+correct_led.direction = digitalio.Direction.OUTPUT
+
+incorrect_led = digitalio.DigitalInOut(board.A2)
+incorrect_led.direction = digitalio.Direction.OUTPUT
+
+# ____Information_and_Codes_____
+# <<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
 
 class Action:
     POS_1 = 1
     POS_2 = 2
     POS_3 = 3
     POS_4 = 4
-    POS_5 = 5
-    POS_6 = 6
-    RED = 7
-    GREEN = 8
-    YELLOW = 9
-    BLUE = 10
+    YELLOW = 7
+    BLUE = 8
 
-#change leds to correct board pins
-led_1 = digitalio.DigitalInOut(board.D2)
-led_1.direction = digitalio.Direction.OUTPUT
+#    ACTION CODE  |  INPUT   |  OUTPUT  | TEXT      
+CONFIG = [
+    (Action.POS_1 , board.D7 , board.D13 , None    ),
+    (Action.POS_2 , board.D6 , board.D12 , None    ),
+    (Action.POS_3 , board.D5 , board.D11 , None    ),
+    (Action.POS_4 , board.D4 , board.D10 , None    ),
+    (Action.YELLOW , board.D3 , board.D9 , "YELLOW"   ),
+    (Action.BLUE , board.D2 , board.D8 , "BLUE" )
+]
 
-led_2 = digitalio.DigitalInOut(board.D3)
-led_2.direction = digitalio.Direction.OUTPUT
+button_pins = tuple(item[1] for item in CONFIG)
+button_pad = keypad.Keys(button_pins, value_when_pressed=False, pull=True)
 
-led_temp = digitalio.DigitalInOut(board.D4)
-led_temp.direction = digitalio.Direction.OUTPUT
+led_pins = tuple(item[2] for item in CONFIG)
 
-#add the rest of the leds later (replace led_temps)
+LEDs = []
+
+for pin in led_pins:
+    led = digitalio.DigitalInOut(pin)
+    led.direction = digitalio.Direction.OUTPUT
+    LEDs.append(led)
+
 actions = {
-    Action.POS_1: {"type": "LED", "pin": led_1},
-    Action.POS_2: {"type": "LED", "pin": led_2},
-    Action.POS_3: {"type": "LED", "pin": led_temp},
-    Action.POS_4: {"type": "LED", "pin": led_temp},
-    Action.POS_5: {"type": "LED", "pin": led_temp},
-    Action.POS_6: {"type": "LED", "pin": led_temp},
-    Action.RED: {"type": "screen", "text": "RED"},
-    Action.GREEN: {"type": "screen", "text": "GREEN"},
-    Action.YELLOW: {"type": "screen", "text": "YELLOW"},
-    Action.BLUE: {"type": "screen", "text": "BLUE"},
+    CONFIG[i][0]: {"led": LEDs[i], "text": CONFIG[i][3]}
+    for i in range(len(CONFIG))
 }
 
+
+# ____Functions_____
+# <<<<<<<<<>>>>>>>>>>
+
+# ___<Hardware Functions>___
+def all_leds_off():
+    for led in LEDs:
+        led.value = False
+
+def led_sweep(speed=0.08):
+    for led in LEDs:
+        led.value = True
+        sleep(speed)
+        led.value = False
+
+def blink_all(times=3, speed=0.15):
+    for _ in range(times):
+        for led in LEDs:
+            led.value = True
+        sleep(speed)
+        all_leds_off()
+        sleep(speed)
+
+#TODO: add function to turn on LED for a limited time
+
+
+# ___<Game Functions>___
+
 # Recieves an action code and runs its corresponding action
-def run_action(action_code):
+def run_instruction(action_code):
     action = actions.get(action_code)
 
     if action:
-        type = action["type"]
-        if type == "LED":
-            pin = action["pin"]
-            pin.value = True
-        elif type == "screen":
+        if action["text"]:
             print("temp-- show message on screen: " + action["text"])
-            #update_display(action["text"])
         else:
-            print("Error: action code does not exist")
+            # turn on action["led"] for 1 second
+            led_on(action["led"])
+    else:
+        print("Error: action code does not exist")
+
+# Turn on LED as user clicks corresponding button to see input
+def run_feedback(action_code):
+    action = actions.get(action_code)
+    if action:
+        # turn on action["led"] for 1 second
+        led_on(action["led"])
+    else:
+        print("Error: action code does not exist")
+
+def await_input():
+    # Clear old presses
+    button_pad.events.clear()
+    
+    while True:
+        # Check for an event
+        event = button_pad.events.get()
+        
+        if event and event.pressed:
+            # event.key_number gives the index (0 through 9) corresponding to the CONFIG table
+            button_index = event.key_number
+            
+            # Use that index to look up the Action Code from the CONFIG table
+            # CONFIG[button_index][0] is the Action code in that row
+            action_code = CONFIG[button_index][0]
+            
+            return action_code
+        
+
+def record_and_compare_input(action_sequence):
+    i = 0
+    while i < len(action_sequence):
+        action_code = await_input()
+        if action_code == action_sequence[i]:
+            show_correct_input(action_code) #TODO
+        else:
+            show_incorrect_sequence(action_code) #TODO
+            return False
+        
+        i = i+1
+    
+    return True
+
+
+#TODO: does whatever we want to signal a correct press
+def show_correct_input(action_code):
+    correct_led.value = True
+    run_feedback(action_code)
+    correct_led.value = False
+    #add sound if needed
+
+#TODO: does whatever we want to signal a correct full sequence
+def show_correct_sequence():
+    all_leds_on()
+    #change if needed
+
+#TODO: does whatever we want to signal an incorrect input (when this happens, the user starts over)
+def show_incorrect_sequence(action_code):
+    incorrect_led.value = True
+    run_feedback(action_code)
+    incorrect_led.value = False
+    #add sound if needed
+
+#TODO: game over
+def game_over():
+    # turn red light on for 1 second
+    led_on(incorrect_led)
+    # display game over message
+    #update_display("Game Over")
+    # turn all leds off
+    all_leds_off()
+    # restart
+    #update_display("Restarting game...")
+
+    
+def display_action_sequence(action_sequence):
+    for action_code in action_sequence:
+        run_instruction(action_code)
 
 
 # Returns an action code selected at random
@@ -59,79 +181,57 @@ def select_random_action():
     available_actions = list(actions.keys())
     return random.choice(available_actions)
 
+# Turn on corresponding LED for one second then turn off
+def led_on(led): # pass in led object
+    # grab led it corresponds to
+    led.value = True
+    sleep(1)
+    led.value = False
+    
+# Turn on all LEDS for one second then turn off
+def all_leds_on(LED_list): # pass in list of leds
+    for led in LED_list:
+        led.value = True
+    sleep(1)
+    for led in LED_list:
+        led.value = False
 
+'''
+# Turn on red LED indicator for a mistake
+def mistake_feedback():
+    red_led = actions[Action.RED]["led"]
+    red_led.value = True
+    sleep(1)
+    red_led.value = False
+'''
+    
+# ____Main_Code_____
+# <<<<<<<<<>>>>>>>>>>
 
+# 5. Main Loop
+# Clear the screen once before starting
+print("\x1b[2J\x1b[H", end="")
+print("=== Phase 1 Hardware Diagnostic Running ===")
+#all_leds_off()
+sleep(0.5)
 
+action_sequence = []
+while True:
+    #list
+    #randomize move --> select_random_action, #add to list
+    action_sequence.append(select_random_action())
+    #display action sequence
+    display_action_sequence(action_sequence)
+    #turn all of the lights on to indicate the sequence is complete
+    all_leds_on() #TODO
+    #wait for input
+    correct = record_and_compare_input(action_sequence)
+    if correct:
+        show_correct_sequence() #TODO
+        continue
+    else:
+        show_incorrect_sequence() #TODO
+        game_over() #TODO
+        break
 
-actions = {
-    Action.POS_1: {"pin": led_temp},
-    Action.POS_2: {"pin": led_temp},
-    Action.POS_3: {"pin": led_temp},
-    Action.POS_4: {"pin": led_temp},
-    Action.POS_5: {"pin": led_temp},
-    Action.POS_6: {"pin": led_temp},
-    Action.RED: {"pin": led_temp, "text": "RED"},
-    Action.GREEN: {"pin": led_temp, "text": "GREEN"},
-    Action.YELLOW: {"pin": led_temp, "text": "YELLOW"},
-    Action.BLUE: {"pin": led_temp, "text": "BLUE"},
-}
-
-led_1 = digitalio.DigitalInOut(board.D2)
-led_1.direction = digitalio.Direction.OUTPUT
-
-led_2 = digitalio.DigitalInOut(board.D3)
-led_2.direction = digitalio.Direction.OUTPUT
-
-led_3 = digitalio.DigitalInOut(board.D4)
-led_3.direction = digitalio.Direction.OUTPUT
-
-led_4 = digitalio.DigitalInOut(board.D5)
-led_4.direction = digitalio.Direction.OUTPUT
-
-led_5 = digitalio.DigitalInOut(board.D6)
-led_5.direction = digitalio.Direction.OUTPUT
-
-led_6 = digitalio.DigitalInOut(board.D7)
-led_6.direction = digitalio.Direction.OUTPUT
-
-led_red = digitalio.DigitalInOut(board.D8)
-led_red.direction = digitalio.Direction.OUTPUT
-
-led_green = digitalio.DigitalInOut(board.D9)
-led_red.direction = digitalio.Direction.OUTPUT
-
-led_yellow = digitalio.DigitalInOut(board.D10)
-led_red.direction = digitalio.Direction.OUTPUT
-
-led_blue = digitalio.DigitalInOut(board.D11)
-led_red.direction = digitalio.Direction.OUTPUT
-
-
-action_to_position = {
-    Action.POS_1: 0,
-    Action.POS_2: 1,
-    Action.POS_3: 2,
-    Action.POS_4: 3,
-    Action.POS_5: 4,
-    Action.POS_6: 5,
-    Action.RED: 6,
-    Action.GREEN: 7,
-    Action.YELLOW: 8,
-    Action.BLUE: 9
-}
-
-
-
-#TODO: add the rest of the leds later (replace led_temps)
-actions = {
-    Action.POS_1: {"type": "LED", "pin": led_1},
-    Action.POS_2: {"type": "LED", "pin": led_2},
-    Action.POS_3: {"type": "LED", "pin": led_temp},
-    Action.POS_4: {"type": "LED", "pin": led_temp},
-    Action.POS_5: {"type": "LED", "pin": led_temp},
-    Action.POS_6: {"type": "LED", "pin": led_temp},
-    Action.RED: {"type": "screen", "text": "RED"},
-    Action.GREEN: {"type": "screen", "text": "GREEN"},
-    Action.YELLOW: {"type": "screen", "text": "YELLOW"},
-    Action.BLUE: {"type": "screen", "text": "BLUE"},
-}
+    
