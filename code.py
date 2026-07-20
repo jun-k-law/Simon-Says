@@ -229,7 +229,14 @@ def show_incorrect_sequence(action_code):
 
 #TODO: game over
 def game_over():
-    pass
+    # turn red light on for 1 second
+    led_on(incorrect_led)
+    # display game over message
+    update_display("Game Over")
+    # turn all leds off
+    all_leds_off()
+    # restart
+    update_display("Restarting game...")
 
     
 def display_action_sequence(action_sequence):
